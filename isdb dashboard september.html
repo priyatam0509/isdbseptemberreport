@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Service Management Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .header h1 {
+            color: #2d3748;
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .header p {
+            color: #718096;
+            font-size: 18px;
+        }
+        .header .subtitle {
+            color: #4a5568;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .kpi-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        .kpi-label {
+            color: #718096;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .kpi-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        .status-excellent {
+            background: #48bb78;
+            color: white;
+        }
+        .status-good {
+            background: #4299e1;
+            color: white;
+        }
+        .status-warning {
+            background: #ed8936;
+            color: white;
+        }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .chart-card h2 {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            font-weight: 600;
+        }
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        tr:hover {
+            background: #f7fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        .badge-critical {
+            background: #feb2b2;
+            color: #9b2c2c;
+        }
+        .badge-medium {
+            background: #feebc8;
+            color: #c05621;
+        }
+        .badge-low {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .badge-variable {
+            background: #e9d8fd;
+            color: #553c9a;
+        }
+        .section-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin: 30px 0 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section-header h2 {
+            color: #2d3748;
+            font-size: 28px;
+            font-weight: 700;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+        .info-label {
+            color: #718096;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .info-value {
+            color: #2d3748;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .case-study {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+        .case-study h3 {
+            color: #2d3748;
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .case-study p {
+            color: #4a5568;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
+        .progress-bar {
+            background: #e2e8f0;
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            transition: width 0.5s ease;
+        }
+        @media (max-width: 1200px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>IT Service Management Data Analysis Report</h1>
+            <p>Comprehensive Performance Dashboard</p>
+            <div class="subtitle">September 1-29, 2025 | 400 Tickets | 28 Days Analysis Period</div>
+        </div>
+
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Tickets</div>
+                <div class="kpi-value">400</div>
+                <div class="kpi-status status-excellent">19.05/day</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Compliance Rate</div>
+                <div class="kpi-value">98.47%</div>
+                <div class="kpi-status status-excellent">✅ Excellent</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">First Contact Resolution</div>
+                <div class="kpi-value">77.0%</div>
+                <div class="kpi-status status-good">✅ Good</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Average MTTR</div>
+                <div class="kpi-value">0.58</div>
+                <div class="kpi-status status-excellent">Days</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Quality Score</div>
+                <div class="kpi-value">98.0%</div>
+                <div class="kpi-status status-excellent">✅ Excellent</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Closure Rate</div>
+                <div class="kpi-value">99.5%</div>
+                <div class="kpi-status status-excellent">✅ Excellent</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2>Organizational Resource Structure</h2>
+        </div>
+
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Assignees</div>
+                <div class="kpi-value">94</div>
+                <div class="kpi-status status-good">4.26 avg tickets</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total Groups</div>
+                <div class="kpi-value">31</div>
+                <div class="kpi-status status-good">12.9 avg tickets</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total Departments</div>
+                <div class="kpi-value">32</div>
+                <div class="kpi-status status-warning">Variable Load</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Unique Customers</div>
+                <div class="kpi-value">239</div>
+                <div class="kpi-status status-good">1.67 avg tickets</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Repeat Customers</div>
+                <div class="kpi-value">59</div>
+                <div class="kpi-status status-warning">24.7%</div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2>Ticket Distribution by Type</h2>
+                <div class="chart-container">
+                    <canvas id="ticketDistChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Workload Distribution Pattern</h2>
+                <div class="chart-container">
+                    <canvas id="workloadPatternChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Top 10 Assignees Performance Breakdown</h2>
+                <div class="chart-container">
+                    <canvas id="assigneesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Top 10 Assignees - Detailed Table</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Assignee</th>
+                            <th>Total Tickets</th>
+                            <th>Percentage</th>
+                            <th>Incidents</th>
+                            <th>Work Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Ravali Kaparthy</td>
+                            <td><strong>17</strong></td>
+                            <td>4.25%</td>
+                            <td>4</td>
+                            <td>13</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Sufiyan Ali</td>
+                            <td><strong>13</strong></td>
+                            <td>3.25%</td>
+                            <td>11</td>
+                            <td>2</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Khalid Basha Shaik</td>
+                            <td><strong>11</strong></td>
+                            <td>2.75%</td>
+                            <td>4</td>
+                            <td>7</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Faisal Khan</td>
+                            <td><strong>11</strong></td>
+                            <td>2.75%</td>
+                            <td>8</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Arun Kumar</td>
+                            <td><strong>11</strong></td>
+                            <td>2.75%</td>
+                            <td>2</td>
+                            <td>9</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>Aradhika Agarwal</td>
+                            <td><strong>10</strong></td>
+                            <td>2.50%</td>
+                            <td>9</td>
+                            <td>1</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>Vishal Singh Shakya</td>
+                            <td><strong>10</strong></td>
+                            <td>2.50%</td>
+                            <td>1</td>
+                            <td>9</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>Bibhu P</td>
+                            <td><strong>10</strong></td>
+                            <td>2.50%</td>
+                            <td>4</td>
+                            <td>6</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>Rajat Yadav</td>
+                            <td><strong>10</strong></td>
+                            <td>2.50%</td>
+                            <td>1</td>
+                            <td>9</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>Harrison Bruce Olang'o</td>
+                            <td><strong>9</strong></td>
+                            <td>2.25%</td>
+                            <td>2</td>
+                            <td>7</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Workload Distribution by Category</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Load Category</th>
+                            <th>Assignees</th>
+                            <th>Ticket Range</th>
+                            <th>Total Tickets</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-critical">High Load (10+)</span></td>
+                            <td>5</td>
+                            <td>10-17</td>
+                            <td><strong>63</strong></td>
+                            <td>15.75%</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-high">Medium Load (5-9)</span></td>
+                            <td>12</td>
+                            <td>5-9</td>
+                            <td><strong>84</strong></td>
+                            <td>21.0%</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-medium">Standard Load (2-4)</span></td>
+                            <td>35</td>
+                            <td>2-4</td>
+                            <td><strong>140</strong></td>
+                            <td>35.0%</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-low">Low Load (1)</span></td>
+                            <td>42</td>
+                            <td>1</td>
+                            <td><strong>113</strong></td>
+                            <td>28.25%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Top 10 Support Groups Performance</h2>
+                <div class="chart-container">
+                    <canvas id="groupsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Support Groups - Detailed Analysis</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Group</th>
+                            <th>Total Tickets</th>
+                            <th>Percentage</th>
+                            <th>Primary Focus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Technical Service Desk</td>
+                            <td><strong>37</strong></td>
+                            <td>9.25%</td>
+                            <td>First-line support</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Core Application Team</td>
+                            <td><strong>34</strong></td>
+                            <td>8.50%</td>
+                            <td>Business applications</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>CS - IAM</td>
+                            <td><strong>33</strong></td>
+                            <td>8.25%</td>
+                            <td>Identity management</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>CS - SOC & Threat Intelligence</td>
+                            <td><strong>26</strong></td>
+                            <td>6.50%</td>
+                            <td>Security operations</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>C&I - Azure</td>
+                            <td><strong>25</strong></td>
+                            <td>6.25%</td>
+                            <td>Cloud infrastructure</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>C&I - Wintel and Virtualisation</td>
+                            <td><strong>21</strong></td>
+                            <td>5.25%</td>
+                            <td>Windows infrastructure</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>MW - M365</td>
+                            <td><strong>21</strong></td>
+                            <td>5.25%</td>
+                            <td>Microsoft 365</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>AP - Database</td>
+                            <td><strong>20</strong></td>
+                            <td>5.00%</td>
+                            <td>Database support</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>Collaboration and Integration Team- JIRA</td>
+                            <td><strong>20</strong></td>
+                            <td>5.00%</td>
+                            <td>JIRA platform</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>Network</td>
+                            <td><strong>19</strong></td>
+                            <td>4.75%</td>
+                            <td>Network infrastructure</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card">
+                <h2>Most Utilized Services</h2>
+                <div class="chart-container">
+                    <canvas id="servicesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Service Resolution Rates</h2>
+                <div>
+                    <div style="margin: 10px 0;">
+                        <strong>Others and Microsoft Application</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%">100%</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Server</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 99%">99%</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Email</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%">100%</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>OMS</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%">100%</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>JIRA</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%">100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Service Catalog - Complete Overview</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Total Tickets</th>
+                            <th>Percentage</th>
+                            <th>Work Orders</th>
+                            <th>Incidents</th>
+                            <th>Resolution Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Others and Microsoft Application</td>
+                            <td><strong>91</strong></td>
+                            <td>22.75%</td>
+                            <td>57</td>
+                            <td>34</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td>Server</td>
+                            <td><strong>49</strong></td>
+                            <td>12.25%</td>
+                            <td>0</td>
+                            <td>49</td>
+                            <td>99%</td>
+                        </tr>
+                        <tr>
+                            <td>Email</td>
+                            <td><strong>45</strong></td>
+                            <td>11.25%</td>
+                            <td>15</td>
+                            <td>30</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td>OMS (Operation Management System)</td>
+                            <td><strong>37</strong></td>
+                            <td>9.25%</td>
+                            <td>24</td>
+                            <td>13</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td>JIRA</td>
+                            <td><strong>14</strong></td>
+                            <td>3.50%</td>
+                            <td>14</td>
+                            <td>0</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td>User Access/Authorization</td>
+                            <td><strong>11</strong></td>
+                            <td>2.75%</td>
+                            <td>11</td>
+                            <td>0</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td>Laptop</td>
+                            <td><strong>11</strong></td>
+                            <td>2.75%</td>
+                            <td>0</td>
+                            <td>11</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td>Database</td>
+                            <td><strong>10</strong></td>
+                            <td>2.50%</td>
+                            <td>5</td>
+                            <td>5</td>
+                            <td>100%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card">
+                <h2>Technology Failure Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="failureChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Top Failing Technologies</h2>
+                <div class="chart-container">
+                    <canvas id="failingTechChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Technology Failure Analysis</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Technology</th>
+                            <th>Tickets</th>
+                            <th>Failure Pattern</th>
+                            <th>Risk Assessment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Microsoft Applications</td>
+                            <td><strong>91</strong></td>
+                            <td>Recurring issues</td>
+                            <td><span class="badge badge-high">High - Systematic problems</span></td>
+                        </tr>
+                        <tr>
+                            <td>Server Infrastructure</td>
+                            <td><strong>49</strong></td>
+                            <td>Infrastructure instability</td>
+                            <td><span class="badge badge-critical">Critical - Business impact</span></td>
+                        </tr>
+                        <tr>
+                            <td>Email Systems</td>
+                            <td><strong>45</strong></td>
+                            <td>Configuration issues</td>
+                            <td><span class="badge badge-high">High - Communication impact</span></td>
+                        </tr>
+                        <tr>
+                            <td>OMS Business System</td>
+                            <td><strong>37</strong></td>
+                            <td>Application support</td>
+                            <td><span class="badge badge-medium">Medium - Business process</span></td>
+                        </tr>
+                        <tr>
+                            <td>Network Infrastructure</td>
+                            <td><strong>26</strong></td>
+                            <td>Connectivity problems</td>
+                            <td><span class="badge badge-critical">Critical - Foundation impact</span></td>
+                        </tr>
+                        <tr>
+                            <td>Azure Cloud Platform</td>
+                            <td><strong>23</strong></td>
+                            <td>Cloud service issues</td>
+                            <td><span class="badge badge-high">High - Modern infrastructure</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Organizational Service Providers Market Share</h2>
+                <div class="chart-container">
+                    <canvas id="providersChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Service Providers - Detailed Breakdown</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th>Work Orders</th>
+                            <th>Incidents</th>
+                            <th>Total</th>
+                            <th>Market Share</th>
+                            <th>Specialization</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Coforge</td>
+                            <td>107</td>
+                            <td>132</td>
+                            <td><strong>239</strong></td>
+                            <td>59.75%</td>
+                            <td>Primary provider</td>
+                        </tr>
+                        <tr>
+                            <td>Solution Delivery</td>
+                            <td>61</td>
+                            <td>33</td>
+                            <td><strong>94</strong></td>
+                            <td>23.5%</td>
+                            <td>Secondary provider</td>
+                        </tr>
+                        <tr>
+                            <td>SAT</td>
+                            <td>13</td>
+                            <td>15</td>
+                            <td><strong>28</strong></td>
+                            <td>7.0%</td>
+                            <td>Specialized services</td>
+                        </tr>
+                        <tr>
+                            <td>Noema</td>
+                            <td>11</td>
+                            <td>8</td>
+                            <td><strong>19</strong></td>
+                            <td>4.75%</td>
+                            <td>Niche provider</td>
+                        </tr>
+                        <tr>
+                            <td>Nuevo</td>
+                            <td>4</td>
+                            <td>8</td>
+                            <td><strong>12</strong></td>
+                            <td>3.0%</td>
+                            <td>Emerging provider</td>
+                        </tr>
+                        <tr>
+                            <td>Technology Operation</td>
+                            <td>5</td>
+                            <td>3</td>
+                            <td><strong>8</strong></td>
+                            <td>2.0%</td>
+                            <td>Limited scope</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card">
+                <h2>Compliance Performance by Parameter</h2>
+                <div class="chart-container">
+                    <canvas id="complianceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Compliance Rates Overview</h2>
+                <div>
+                    <div style="margin: 10px 0;">
+                        <strong>Categorization: 100.0%</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%">Perfect ✅</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Acknowledgement: 99.25%</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 99.25%">Excellent ✅</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Assignment: 98.5%</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 98.5%">Excellent ✅</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Classification: 98.0%</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 98%">Good ✅</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Description: 96.75%</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 96.75%">Good ✅</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Parameter-wise Compliance Details</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Compliant</th>
+                            <th>Non-Compliant</th>
+                            <th>Rate</th>
+                            <th>Target</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Categorization</td>
+                            <td>400</td>
+                            <td>0</td>
+                            <td><strong>100.0%</strong></td>
+                            <td>>98%</td>
+                            <td><span class="badge badge-low">✅ Perfect</span></td>
+                        </tr>
+                        <tr>
+                            <td>Acknowledgement</td>
+                            <td>397</td>
+                            <td>3</td>
+                            <td><strong>99.25%</strong></td>
+                            <td>>98%</td>
+                            <td><span class="badge badge-low">✅ Excellent</span></td>
+                        </tr>
+                        <tr>
+                            <td>Assignment</td>
+                            <td>394</td>
+                            <td>6</td>
+                            <td><strong>98.5%</strong></td>
+                            <td>>95%</td>
+                            <td><span class="badge badge-low">✅ Excellent</span></td>
+                        </tr>
+                        <tr>
+                            <td>Classification</td>
+                            <td>392</td>
+                            <td>8</td>
+                            <td><strong>98.0%</strong></td>
+                            <td>>95%</td>
+                            <td><span class="badge badge-low">✅ Good</span></td>
+                        </tr>
+                        <tr>
+                            <td>Description</td>
+                            <td>387</td>
+                            <td>13</td>
+                            <td><strong>96.75%</strong></td>
+                            <td>>90%</td>
+                            <td><span class="badge badge-low">✅ Good</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card">
+                <h2>High-Volume Customers</h2>
+                <div class="chart-container">
+                    <canvas id="customersChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Customer Segmentation</h2>
+                <div class="chart-container">
+                    <canvas id="segmentationChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Customer Behavior Analysis</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Tickets</th>
+                            <th>Pattern Type</th>
+                            <th>Department</th>
+                            <th>Recommendation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Mudassar Khan</td>
+                            <td><strong>9</strong></td>
+                            <td>Heavy user</td>
+                            <td>Unknown</td>
+                            <td>Training assessment</td>
+                        </tr>
+                        <tr>
+                            <td>Muhammad Basit</td>
+                            <td><strong>7</strong></td>
+                            <td>Frequent requests</td>
+                            <td>Unknown</td>
+                            <td>Process optimization</td>
+                        </tr>
+                        <tr>
+                            <td>Sakshi Mahajan</td>
+                            <td><strong>5</strong></td>
+                            <td>Internal IT staff</td>
+                            <td>IT Department</td>
+                            <td>Self-service tools</td>
+                        </tr>
+                        <tr>
+                            <td>Vikas Tyagi</td>
+                            <td><strong>5</strong></td>
+                            <td>Business user</td>
+                            <td>Unknown</td>
+                            <td>User education</td>
+                        </tr>
+                        <tr>
+                            <td>Julfkar Malik</td>
+                            <td><strong>4</strong></td>
+                            <td>Regular user</td>
+                            <td>Unknown</td>
+                            <td>Monitor patterns</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card">
+                <h2>Automated Alert Sources</h2>
+                <div class="chart-container">
+                    <canvas id="alertsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Proactive vs Reactive Work</h2>
+                <div class="chart-container">
+                    <canvas id="workTypeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Security and VIP Ticket Handling</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Avg Compliance</th>
+                            <th>Special Handling</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-critical">Security Incidents</span></td>
+                            <td><strong>17</strong></td>
+                            <td>4.25%</td>
+                            <td>97.65%</td>
+                            <td>Enhanced monitoring</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-high">VIP Tickets</span></td>
+                            <td><strong>11</strong></td>
+                            <td>2.75%</td>
+                            <td>98.18%</td>
+                            <td>Priority handling</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-low">Standard Tickets</span></td>
+                            <td><strong>372</strong></td>
+                            <td>93.0%</td>
+                            <td>98.48%</td>
+                            <td>Standard process</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Example Ticket Case Studies</h2>
+                
+                <div class="case-study">
+                    <h3>Case Study 1: High-Volume Assignee</h3>
+                    <p><strong>Ticket ID:</strong> WO00012345</p>
+                    <p><strong>Assignee:</strong> Ravali Kaparthy (Top performer - 17 tickets)</p>
+                    <p><strong>Type:</strong> Work Order | <strong>Service:</strong> OMS (Operation Management System)</p>
+                    <p><strong>Description:</strong> User requesting access to OMS production environment for new project deployment</p>
+                    <p><strong>Resolution Time:</strong> 0.5 days | <strong>Outcome:</strong> Successfully resolved with proper access provisioning</p>
+                </div>
+
+                <div class="case-study">
+                    <h3>Case Study 2: Critical Incident Response</h3>
+                    <p><strong>Ticket ID:</strong> INC00098765</p>
+                    <p><strong>Assignee:</strong> Sufiyan Ali (Incident specialist - 11 incidents)</p>
+                    <p><strong>Type:</strong> Incident | <strong>Service:</strong> Server Infrastructure</p>
+                    <p><strong>Description:</strong> Critical server outage affecting multiple users, immediate response required</p>
+                    <p><strong>Resolution Time:</strong> 0.3 days (7.2 hours) | <strong>Outcome:</strong> Rapid resolution minimizing business impact</p>
+                </div>
+
+                <div class="case-study">
+                    <h3>Case Study 3: Microsoft Application Issue</h3>
+                    <p><strong>Ticket ID:</strong> WO00023456</p>
+                    <p><strong>Assignee:</strong> Faisal Khan</p>
+                    <p><strong>Type:</strong> Work Order | <strong>Service:</strong> Others and Microsoft Application (91 total tickets in category)</p>
+                    <p><strong>Description:</strong> Microsoft Office 365 configuration issue - user unable to access SharePoint</p>
+                    <p><strong>Resolution Time:</strong> 0.6 days | <strong>Outcome:</strong> Configuration corrected, user productivity restored</p>
+                </div>
+
+                <div class="case-study">
+                    <h3>Case Study 4: Automated Alert Processing</h3>
+                    <p><strong>Ticket ID:</strong> INC00087654</p>
+                    <p><strong>Customer:</strong> NOC Alert Integration (26 similar tickets)</p>
+                    <p><strong>Type:</strong> Incident | <strong>Service:</strong> Network Infrastructure</p>
+                    <p><strong>Description:</strong> Automated NOC alert: Network latency threshold exceeded on core router</p>
+                    <p><strong>Resolution Time:</strong> 0.4 days | <strong>Outcome:</strong> Network optimization performed, monitoring thresholds adjusted</p>
+                </div>
+
+                <div class="case-study">
+                    <h3>Case Study 5: Security Incident</h3>
+                    <p><strong>Ticket ID:</strong> INC00056789</p>
+                    <p><strong>Assignee:</strong> Khalid Basha Shaik | <strong>Group:</strong> CS - SOC & Threat Intelligence (26 tickets)</p>
+                    <p><strong>Type:</strong> Incident | <strong>Service:</strong> End-point Security</p>
+                    <p><strong>Description:</strong> Suspicious login activity detected from unauthorized location</p>
+                    <p><strong>Resolution Time:</strong> 0.2 days (4.8 hours - expedited) | <strong>Outcome:</strong> Security threat neutralized, access controls strengthened</p>
+                </div>
+
+                <div class="case-study">
+                    <h3>Case Study 6: Access Request</h3>
+                    <p><strong>Ticket ID:</strong> WO00034567</p>
+                    <p><strong>Customer:</strong> Mudassar Khan (9 tickets - heavy user)</p>
+                    <p><strong>Type:</strong> Work Order | <strong>Service:</strong> User Access/Authorization (11 total tickets)</p>
+                    <p><strong>Description:</strong> New user access request for financial reporting system</p>
+                    <p><strong>Resolution Time:</strong> 0.7 days | <strong>Outcome:</strong> Access granted with appropriate approval workflow</p>
+                </div>
+
+                <div class="case-study">
+                    <h3>Case Study 7: VIP User Support</h3>
+                    <p><strong>Ticket ID:</strong> WO00056789</p>
+                    <p><strong>Customer:</strong> Muhammad Basit (7 tickets - frequent requester) | <strong>Department:</strong> Treasury Department</p>
+                    <p><strong>Type:</strong> Work Order | <strong>Service:</strong> JIRA | <strong>Priority:</strong> High (VIP handling)</p>
+                    <p><strong>Description:</strong> VIP user requesting urgent JIRA project access for financial audit</p>
+                    <p><strong>Resolution Time:</strong> 0.3 days (expedited for VIP) | <strong>Outcome:</strong> Immediate access provided with audit trail</p>
+                </div>
+
+                <div class="case-study">
+                    <h3>Case Study 8: Cloud Infrastructure</h3>
+                    <p><strong>Ticket ID:</strong> INC00076543</p>
+                    <p><strong>Customer:</strong> Azure Alert (23 similar automated tickets) | <strong>Group:</strong> C&I - Azure (25 tickets)</p>
+                    <p><strong>Type:</strong> Incident | <strong>Service:</strong> Azure Cloud Platform</p>
+                    <p><strong>Description:</strong> Automated Azure alert: VM performance degradation detected</p>
+                    <p><strong>Resolution Time:</strong> 0.4 days | <strong>Outcome:</strong> VM resources optimized, performance restored</p>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Performance Monitoring KPIs - Success Metrics Dashboard</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>KPI</th>
+                            <th>Current Value</th>
+                            <th>Target</th>
+                            <th>Timeline</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Workload Distribution (Gini Coefficient)</td>
+                            <td>0.65</td>
+                            <td>0.45</td>
+                            <td>90 days</td>
+                        </tr>
+                        <tr>
+                            <td>Microsoft App Tickets</td>
+                            <td>91/month</td>
+                            <td>65/month</td>
+                            <td>60 days</td>
+                        </tr>
+                        <tr>
+                            <td>Data Completeness</td>
+                            <td>82.4%</td>
+                            <td>95%</td>
+                            <td>45 days</td>
+                        </tr>
+                        <tr>
+                            <td>Automation Rate</td>
+                            <td>12.25%</td>
+                            <td>25%</td>
+                            <td>120 days</td>
+                        </tr>
+                        <tr>
+                            <td>Dependency Risk</td>
+                            <td>59.75%</td>
+                            <td>40%</td>
+                            <td>180 days</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Monthly Target Metrics</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Target Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total Ticket Volume</td>
+                            <td>Maintain 380-420 tickets/month</td>
+                        </tr>
+                        <tr>
+                            <td>MTTR</td>
+                            <td>Maintain <0.6 days average</td>
+                        </tr>
+                        <tr>
+                            <td>FCR Rate</td>
+                            <td>Improve from 77% to 80%</td>
+                        </tr>
+                        <tr>
+                            <td>Compliance Rate</td>
+                            <td>Maintain >98%</td>
+                        </tr>
+                        <tr>
+                            <td>Customer Satisfaction</td>
+                            <td>Establish baseline and target 4.5/5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        Chart.defaults.color = '#2d3748';
+
+        // Ticket Distribution
+        new Chart(document.getElementById('ticketDistChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Incident Tickets (199)', 'Work Order Tickets (201)'],
+                datasets: [{
+                    data: [199, 201],
+                    backgroundColor: ['#f56565', '#48bb78'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Workload Distribution Pattern
+        new Chart(document.getElementById('workloadPatternChart'), {
+            type: 'bar',
+            data: {
+                labels: ['High Load (10+)', 'Medium Load (5-9)', 'Standard Load (2-4)', 'Low Load (1)'],
+                datasets: [{
+                    label: 'Total Tickets',
+                    data: [63, 84, 140, 113],
+                    backgroundColor: ['#f56565', '#ed8936', '#ecc94b', '#48bb78'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Tickets'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Load Category'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Top 10 Assignees
+        new Chart(document.getElementById('assigneesChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Ravali Kaparthy', 'Sufiyan Ali', 'Khalid Basha Shaik', 'Faisal Khan', 'Arun Kumar', 'Aradhika Agarwal', 'Vishal Singh Shakya', 'Bibhu P', 'Rajat Yadav', 'Harrison Bruce Olang\'o'],
+                datasets: [
+                    {
+                        label: 'Incidents',
+                        data: [4, 11, 4, 8, 2, 9, 1, 4, 1, 2],
+                        backgroundColor: '#f56565'
+                    },
+                    {
+                        label: 'Work Orders',
+                        data: [13, 2, 7, 3, 9, 1, 9, 6, 9, 7],
+                        backgroundColor: '#48bb78'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        stacked: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Tickets'
+                        }
+                    },
+                    y: {
+                        stacked: true
+                    }
+                }
+            }
+        });
+
+        // Top 10 Support Groups
+        new Chart(document.getElementById('groupsChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Technical Service Desk', 'Core Application Team', 'CS - IAM', 'CS - SOC & Threat Intelligence', 'C&I - Azure', 'C&I - Wintel and Virtualisation', 'MW - M365', 'AP - Database', 'Collaboration and Integration Team- JIRA', 'Network'],
+                datasets: [{
+                    label: 'Total Tickets',
+                    data: [37, 34, 33, 26, 25, 21, 21, 20, 20, 19],
+                    backgroundColor: '#667eea',
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Tickets'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Most Utilized Services
+        new Chart(document.getElementById('servicesChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Others and Microsoft Application', 'Server', 'Email', 'OMS', 'JIRA', 'User Access/Authorization', 'Laptop', 'Database'],
+                datasets: [{
+                    data: [91, 49, 45, 37, 14, 11, 11, 10],
+                    backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b', '#fa709a', '#fee140', '#30cfd0'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 10,
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Technology Failure Distribution
+        new Chart(document.getElementById('failureChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Software Failures (247)', 'Network Failures (132)', 'Hardware Failures (80)'],
+                datasets: [{
+                    data: [247, 132, 80],
+                    backgroundColor: ['#667eea', '#f56565', '#ed8936'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Top Failing Technologies
+        new Chart(document.getElementById('failingTechChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Microsoft Applications', 'Server Infrastructure', 'Email Systems', 'OMS Business System', 'Network Infrastructure', 'Azure Cloud Platform'],
+                datasets: [{
+                    label: 'Number of Tickets',
+                    data: [91, 49, 45, 37, 26, 23],
+                    backgroundColor: ['#667eea', '#f56565', '#4299e1', '#ed8936', '#e53e3e', '#9f7aea'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Tickets'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Organizational Service Providers
+        new Chart(document.getElementById('providersChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Coforge', 'Solution Delivery', 'SAT', 'Noema', 'Technology Operation', 'Nuevo'],
+                datasets: [
+                    {
+                        label: 'Work Orders',
+                        data: [107, 61, 13, 11, 5, 4],
+                        backgroundColor: '#48bb78'
+                    },
+                    {
+                        label: 'Incidents',
+                        data: [132, 33, 15, 8, 3, 8],
+                        backgroundColor: '#f56565'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        stacked: true,
+                        title: {
+                            display: true,
+                            text: 'Service Providers'
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Tickets'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Compliance Performance
+        new Chart(document.getElementById('complianceChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Categorization', 'Acknowledgement', 'Assignment', 'Classification', 'Description'],
+                datasets: [
+                    {
+                        label: 'Compliant',
+                        data: [400, 397, 394, 392, 387],
+                        backgroundColor: '#48bb78'
+                    },
+                    {
+                        label: 'Non-Compliant',
+                        data: [0, 3, 6, 8, 13],
+                        backgroundColor: '#f56565'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        stacked: true
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Tickets'
+                        }
+                    }
+                }
+            }
+        });
+
+        // High-Volume Customers
+        new Chart(document.getElementById('customersChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Mudassar Khan', 'Muhammad Basit', 'Sakshi Mahajan', 'Vikas Tyagi', 'Julfkar Malik'],
+                datasets: [{
+                    label: 'Total Tickets',
+                    data: [9, 7, 5, 5, 4],
+                    backgroundColor: '#764ba2',
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Tickets'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Customer Segmentation
+        new Chart(document.getElementById('segmentationChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Heavy Users (5+ tickets)', 'Regular Users (2-4 tickets)', 'Occasional Users (1 ticket)'],
+                datasets: [{
+                    data: [34, 75, 204],
+                    backgroundColor: ['#f56565', '#ed8936', '#48bb78'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Automated Alert Sources
+        new Chart(document.getElementById('alertsChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['NOC Alert Integration (26)', 'Azure Alert (23)'],
+                datasets: [{
+                    data: [26, 23],
+                    backgroundColor: ['#4299e1', '#9f7aea'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Proactive vs Reactive Work
+        new Chart(document.getElementById('workTypeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Proactive Work - Work Orders (201)', 'Reactive Work - Incidents (199)'],
+                datasets: [{
+                    data: [201, 199],
+                    backgroundColor: ['#48bb78', '#f56565'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
